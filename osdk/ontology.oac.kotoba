@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isco-2512
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.clouditonamiisco2512.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isco-2512")
+  (:iri-base "https://itonami.cloud/ns/cloud-itonami-isco-2512#")
+
+  (class :cloud-itonami-isco-2512/StudioProposal
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-isco-2512/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-isco-2512/entityId)
+    (:required [:cloud-itonami-isco-2512/entityId :cloud-itonami-isco-2512/proposalTitle :cloud-itonami-isco-2512/proposalType :cloud-itonami-isco-2512/submittedAt :cloud-itonami-isco-2512/governorApproved :cloud-itonami-isco-2512/riskScore])
+    (:invariant "Every StudioProposal with governorApproved=true must have a corresponding AuditLedgerEntry with actionType='approval' and outcome='success'.")
+    (:meaning "Enforces that no build or deploy action proceeds without explicit governor approval recorded in the audit ledger."))
+
+  (class :cloud-itonami-isco-2512/DevStudioGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-isco-2512/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-isco-2512/entityId)
+    (:required [:cloud-itonami-isco-2512/entityId :cloud-itonami-isco-2512/governorName :cloud-itonami-isco-2512/policyVersion :cloud-itonami-isco-2512/lastAuditAt :cloud-itonami-isco-2512/isActive :cloud-itonami-isco-2512/approvalThreshold])
+    (:invariant "A PhysicalRobotTask with a non-null scheduledAt must be linked to a StudioProposal where governorApproved=true.")
+    (:meaning "Ensures physical robot tasks are scheduled only after their associated proposals pass governor review."))
+
+  (class :cloud-itonami-isco-2512/PhysicalRobotTask
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-isco-2512/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-isco-2512/entityId)
+    (:required [:cloud-itonami-isco-2512/entityId :cloud-itonami-isco-2512/taskDescription :cloud-itonami-isco-2512/taskCategory :cloud-itonami-isco-2512/scheduledAt :cloud-itonami-isco-2512/completedAt :cloud-itonami-isco-2512/robotId])
+    (:invariant "An AuditLedgerEntry once created with a non-null recordedAt must never have its actionType, actorId, or outcome fields modified.")
+    (:meaning "Guarantees that audit ledger entries are append-only and cannot be modified after recording."))
+
+  (class :cloud-itonami-isco-2512/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-isco-2512/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-isco-2512/entityId)
+    (:required [:cloud-itonami-isco-2512/entityId :cloud-itonami-isco-2512/actionType :cloud-itonami-isco-2512/recordedAt :cloud-itonami-isco-2512/actorId :cloud-itonami-isco-2512/outcome :cloud-itonami-isco-2512/evidenceHash])
+    (:invariant "A StudioProposal submitted by an actor linked to a StudioIdentity must have that identity's verified=true.")
+    (:meaning "Requires that only verified studio identities can submit proposals or trigger governor actions."))
+
+  (class :cloud-itonami-isco-2512/StudioIdentity
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-isco-2512/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-isco-2512/entityId)
+    (:required [:cloud-itonami-isco-2512/entityId :cloud-itonami-isco-2512/displayName :cloud-itonami-isco-2512/iscoCode :cloud-itonami-isco-2512/registeredAt :cloud-itonami-isco-2512/verified :cloud-itonami-isco-2512/licenseTier])
+    (:invariant "A BuildArtifact with isDeployable=true must be linked to a StudioProposal with governorApproved=true and a corresponding AuditLedgerEntry wi")
+    (:meaning "Ensures build artifacts are only promoted to deployable status after passing all governance gates."))
+
+  (class :cloud-itonami-isco-2512/BuildArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:cloud-itonami-isco-2512/DomainGovernedArtifact])
+    (:primary-key :cloud-itonami-isco-2512/entityId)
+    (:required [:cloud-itonami-isco-2512/entityId :cloud-itonami-isco-2512/artifactName :cloud-itonami-isco-2512/artifactVersion :cloud-itonami-isco-2512/builtAt :cloud-itonami-isco-2512/buildDurationMs :cloud-itonami-isco-2512/isDeployable])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A compiled or packaged build artifact produced by the studio's delivery pipeline."))
+
+  (relation :cloud-itonami-isco-2512/governorReviewsProposal
+    (:from :cloud-itonami-isco-2512/DevStudioGovernor)
+    (:to :cloud-itonami-isco-2512/StudioProposal)
+    (:foreign-key :cloud-itonami-isco-2512/entityId))
+
+  (relation :cloud-itonami-isco-2512/proposalProducesArtifact
+    (:from :cloud-itonami-isco-2512/StudioProposal)
+    (:to :cloud-itonami-isco-2512/BuildArtifact)
+    (:foreign-key :cloud-itonami-isco-2512/entityId))
+
+  (relation :cloud-itonami-isco-2512/robotTaskAssignedToProposal
+    (:from :cloud-itonami-isco-2512/PhysicalRobotTask)
+    (:to :cloud-itonami-isco-2512/StudioProposal)
+    (:foreign-key :cloud-itonami-isco-2512/entityId))
+
+  (relation :cloud-itonami-isco-2512/auditEntryRecordsAction
+    (:from :cloud-itonami-isco-2512/AuditLedgerEntry)
+    (:to :cloud-itonami-isco-2512/StudioProposal)
+    (:foreign-key :cloud-itonami-isco-2512/entityId))
+
+  (relation :cloud-itonami-isco-2512/identityOperatesStudio
+    (:from :cloud-itonami-isco-2512/StudioIdentity)
+    (:to :cloud-itonami-isco-2512/DevStudioGovernor)
+    (:foreign-key :cloud-itonami-isco-2512/entityId))
+
+  (action :cloud-itonami-isco-2512/submit-build-proposal
+    (:target :cloud-itonami-isco-2512/StudioProposal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new build proposal for governor review, capturing the proposed change and risk assessment."))
+
+  (action :cloud-itonami-isco-2512/approve-governor-decision
+    (:target :cloud-itonami-isco-2512/DevStudioGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a governor approval decision against a pending proposal, updating the approval threshold evaluation."))
+
+  (action :cloud-itonami-isco-2512/assign-robot-task
+    (:target :cloud-itonami-isco-2512/PhysicalRobotTask)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns a physical robot to a hardware test-rig setup or workspace check task linked to a proposal."))
+
+  (action :cloud-itonami-isco-2512/record-audit-entry
+    (:target :cloud-itonami-isco-2512/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable entry to the audit ledger capturing a governance action and its outcome."))
+
+  (action :cloud-itonami-isco-2512/register-studio-identity
+    (:target :cloud-itonami-isco-2512/StudioIdentity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers or updates the independent developer's identity record with ISCO-08 occupation code 2512."))
+
+  (action :cloud-itonami-isco-2512/promote-build-artifact
+    (:target :cloud-itonami-isco-2512/BuildArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a build artifact as deployable after successful governor approval and audit recording."))
+
+)
