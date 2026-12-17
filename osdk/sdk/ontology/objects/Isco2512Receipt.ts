@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { StudioProposal } from './StudioProposal.js';
-import type { StudioIdentity } from './StudioIdentity.js';
+import type { Isco2512SchemeEntry } from './Isco2512SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace DevStudioGovernor {
+export namespace Isco2512Receipt {
   export type PropertyKeys =
-    | 'approvalThreshold'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorName'
-    | 'isActive'
-    | 'lastAuditAt'
-    | 'policyVersion'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly operatingIdentity: $SingleLinkAccessor<StudioIdentity>;
-    readonly reviewedProposals: StudioProposal.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Isco2512SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ApprovalThreshold'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly approvalThreshold: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +58,6 @@ export namespace DevStudioGovernor {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -76,27 +70,39 @@ export namespace DevStudioGovernor {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorName'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly governorName: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'ReceiptId'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'LastAuditAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lastAuditAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PolicyVersion'
+     *   display name: 'RootCid'
      */
-    readonly policyVersion: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -109,38 +115,44 @@ export namespace DevStudioGovernor {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<DevStudioGovernor, DevStudioGovernor.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco2512Receipt, Isco2512Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DevStudioGovernor.Props = keyof DevStudioGovernor.Props,
-  > = $Osdk.Instance<DevStudioGovernor, OPTIONS, K>;
+    K extends keyof Isco2512Receipt.Props = keyof Isco2512Receipt.Props,
+  > = $Osdk.Instance<Isco2512Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof DevStudioGovernor.Props = keyof DevStudioGovernor.Props,
+    K extends keyof Isco2512Receipt.Props = keyof Isco2512Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface DevStudioGovernor extends $ObjectTypeDefinition {
+export interface Isco2512Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'DevStudioGovernor';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Isco2512Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: DevStudioGovernor.ObjectSet;
-    props: DevStudioGovernor.Props;
-    linksType: DevStudioGovernor.Links;
-    strictProps: DevStudioGovernor.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'DevStudioGovernor';
-    description: 'The independent governance actor that gates all build and deploy proposals for the studio.';
-    displayName: 'Dev Studio Governor';
+    objectSet: Isco2512Receipt.ObjectSet;
+    props: Isco2512Receipt.Props;
+    linksType: Isco2512Receipt.Links;
+    strictProps: Isco2512Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco2512Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-2512.';
+    displayName: 'ISCO-2512 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,25 +160,24 @@ export interface DevStudioGovernor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operatingIdentity: $ObjectMetadata.Link<StudioIdentity, false>;
-      reviewedProposals: $ObjectMetadata.Link<StudioProposal, true>;
+      schemeEntry: $ObjectMetadata.Link<Isco2512SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ApprovalThreshold'
+       *   display name: 'CanonicalTargetId'
        */
-      approvalThreshold: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -182,12 +193,6 @@ export interface DevStudioGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,27 +205,39 @@ export interface DevStudioGovernor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorName'
+       *   display name: 'OntologyVerificationState'
        */
-      governorName: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'ReceiptId'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastAuditAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      lastAuditAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PolicyVersion'
+       *   display name: 'RootCid'
        */
-      policyVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,22 +250,28 @@ export interface DevStudioGovernor extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.DevStudioGovernor';
+    rid: 'ri.Isco2512Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const DevStudioGovernor = {
+export const Isco2512Receipt = {
   type: 'object',
-  apiName: 'DevStudioGovernor',
+  apiName: 'Isco2512Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.DevStudioGovernor',
+    rid: 'ri.Isco2512Receipt',
   },
-} satisfies DevStudioGovernor & { internalDoNotUseMetadata: { rid: string } } as DevStudioGovernor;
+} satisfies Isco2512Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco2512Receipt;
